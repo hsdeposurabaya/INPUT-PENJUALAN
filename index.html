@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Laporan Penjualan Harian</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow-x: hidden;
+    }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #f0f4f8;
+      min-height: 100vh;
+      padding-bottom: 80px;
+    }
+
+    .header {
+      background: #1a73e8;
+      color: white;
+      padding: 16px 16px 18px;
+      text-align: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .header p { font-size: 11px; opacity: 0.8; margin-bottom: 2px; }
+    .header h1 { font-size: 18px; font-weight: 600; }
+
+    .container {
+      width: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 12px;
+    }
+
+    .card {
+      background: white;
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+      border: 0.5px solid #e8edf2;
+    }
+
+    .card-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: #1a73e8;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1.5px solid #e8f0fe;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .form-group { margin-bottom: 10px; }
+
+    .form-group label {
+      display: block;
+      font-size: 11px;
+      color: #888;
+      margin-bottom: 4px;
+      font-weight: 500;
+    }
+
+    .form-group input,
+    .form-group select {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid #e4e8ee;
+      border-radius: 10px;
+      font-size: 16px;
+      color: #222;
+      background: #f8fafc;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus {
+      outline: none;
+      border-color: #1a73e8;
+      background: white;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    /* Item Barang */
+    .item-row {
+      border-bottom: 0.5px solid #f2f4f8;
+      padding: 10px 0;
+    }
+    .item-row:last-child { border-bottom: none; }
+
+    .item-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .nama-barang {
+      font-size: 13px;
+      font-weight: 600;
+      color: #222;
+    }
+
+    .harga-text {
+      font-size: 11px;
+      color: #aaa;
+      margin-top: 1px;
+    }
+
+    .total-cell {
+      font-size: 13px;
+      color: #1a73e8;
+      font-weight: 700;
+      text-align: right;
+    }
+
+    .item-inputs {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr 1fr;
+      gap: 6px;
+    }
+
+    .input-label {
+      font-size: 9px;
+      color: #aaa;
+      text-align: center;
+      margin-bottom: 3px;
+    }
+
+    .item-inputs input[type="number"] {
+      width: 100%;
+      padding: 8px 3px;
+      border: 1px solid #e4e8ee;
+      border-radius: 8px;
+      font-size: 16px;
+      text-align: center;
+      background: #f8fafc;
+      -webkit-appearance: none;
+      -moz-appearance: textfield;
+      appearance: none;
+    }
+
+    .item-inputs input[type="number"]:focus {
+      outline: none;
+      border-color: #1a73e8;
+      background: #eef4ff;
+    }
+
+    .item-inputs input::-webkit-inner-spin-button,
+    .item-inputs input::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+    }
+
+    .item-inputs select {
+      width: 100%;
+      padding: 8px 2px;
+      border: 1px solid #e4e8ee;
+      border-radius: 8px;
+      font-size: 12px;
+      background: #f8fafc;
+      -webkit-appearance: none;
+      appearance: none;
+      text-align: center;
+    }
+
+    /* Summary */
+    .summary-bar {
+      background: #e8f0fe;
+      border-radius: 10px;
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 12px;
+    }
+
+    .summary-bar span { font-size: 13px; color: #1565c0; font-weight: 500; }
+    .summary-bar strong { font-size: 17px; color: #1a73e8; font-weight: 700; }
+
+    /* Button */
+    .btn-wrap {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: 10px 16px;
+      background: white;
+      border-top: 0.5px solid #e8edf2;
+      z-index: 99;
+    }
+
+    .btn-save {
+      width: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 14px;
+      background: #1a73e8;
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-save:active { opacity: 0.85; transform: scale(0.99); }
+    .btn-save:disabled { background: #b0c4e8; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 80px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #222;
+      color: white;
+      padding: 10px 20px;
+      border-radius: 20px;
+      font-size: 13px;
+      z-index: 999;
+      opacity: 0;
+      transition: opacity 0.3s;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    .toast.show { opacity: 1; }
+    .toast.success { background: #1a73e8; }
+    .toast.error { background: #e53935; }
+
+    /* Loading */
+    .loading {
+      display: none;
+      text-align: center;
+      padding: 24px;
+      color: #aaa;
+      font-size: 13px;
+    }
+
+    .spinner {
+      width: 24px; height: 24px;
+      border: 2.5px solid #e0e0e0;
+      border-top-color: #1a73e8;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: 0 auto 8px;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .empty-state {
+      text-align: center;
+      padding: 24px;
+      color: #ccc;
+      font-size: 13px;
+    }
+
+    .empty-state i { font-size: 30px; display: block; margin-bottom: 8px; }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <p>Laporan Penjualan Harian</p>
+  <h1>Depo Surabaya</h1>
+</div>
+
+<div class="container">
+
+  <div class="card">
+    <div class="card-title">
+      <i class="ti ti-map-pin"></i> Informasi Transaksi
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label>Tanggal</label>
+        <input type="date" id="tanggal">
+      </div>
+      <div class="form-group">
+        <label>Channel</label>
+        <select id="channel" onchange="loadBarang()">
+          <option value="">-- Pilih --</option>
+          <option value="RETAIL">RETAIL</option>
+          <option value="GROSIR">GROSIR</option>
+          <option value="AGEN">AGEN</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Salesman</label>
+      <input type="text" id="salesman" placeholder="Nama salesman">
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label>Kode Outlet</label>
+        <input type="text" id="kodeOutlet" placeholder="SBY-GR-001" oninput="cariNamaOutlet()">
+      </div>
+      <div class="form-group">
+        <label>Nama Outlet</label>
+        <input type="text" id="namaOutlet" placeholder="Otomatis">
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">
+      <i class="ti ti-package"></i> Data Barang
+    </div>
+
+    <div class="loading" id="loading">
+      <div class="spinner"></div>
+      Memuat data barang...
+    </div>
+
+    <div id="barangContainer">
+      <div class="empty-state">
+        <i class="ti ti-basket"></i>
+        Pilih channel terlebih dahulu
+      </div>
+    </div>
+
+    <div class="summary-bar">
+      <span>Total Penjualan</span>
+      <strong id="grandTotal">Rp 0</strong>
+    </div>
+  </div>
+
+</div>
+
+<div class="btn-
